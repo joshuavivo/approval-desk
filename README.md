@@ -1,29 +1,71 @@
 # approval-desk
 
-An AI agent works a shop's support inbox. It can look things up freely. Anything that changes something (a refund, a reply) becomes a request that waits for a person. Approving runs the stored request once, and every tool call and every decision is written to a log.
+**An AI agent answers a shop's support inbox. A person signs before any money moves.**
 
-The model is allowed to be wrong. In the runs below, a local model asked for refunds the shop's policy forbids. Each one was held, and nothing was paid.
+![An AI agent answers a shop's inbox. A refund request 45 days after delivery is signed and denied, then one inside the window is approved.](docs/demo.gif)
 
-![A refund request 45 days after delivery is signed and denied, then one inside the window is approved](docs/demo.gif)
+*The app running with `qwen3:8b`. The wait for the model is cut, the clicks are slowed down, and drawings and captions are added.*
 
-*The app running with `qwen3:8b`. The wait for the model is cut, the clicks are slowed down and captions are added.*
+- **Holds every refund and reply** until a person signs it.
+- **Warns the person** when a refund is past the shop's 30-day window.
+- **Runs exactly what was signed, once.**
+- **Logs every step.**
 
-**A local demo.** Everything in it is fictional: no payment provider is called and no email is sent.
+**The model gets it wrong sometimes, and that is the point.** A small local model got 27 of 36 test runs right. [How the model did](#how-the-model-did) shows the nine misses.
+
+A local demo: everything in it is fictional, no payment provider is called and no email is sent.
 
 ## Try it
 
-Needs Python 3.11 or newer and the Postgres binaries (`initdb`, `pg_ctl`) on the PATH. With Homebrew: `brew install python@3.11 postgresql@16`, then `export PATH="$(brew --prefix postgresql@16)/bin:$PATH"`. `make install PYTHON=python3.14` uses another Python. Every command after `make install` starts a throwaway Postgres and removes it afterwards.
+```sh
+git clone https://github.com/joshuavivo/approval-desk.git
+cd approval-desk
+make install              # uses python3.11; for another: make install PYTHON=python3.14
+make web MODEL=scripted   # http://127.0.0.1:8140, rule-based stand-in, no model needed
+```
+
+Needs Python 3.11+ and Postgres. [Setup](#setup) has the commands for a Mac and for Linux, and how to run it with a real model.
+
+## More detail
+
+Click a line to open it.
+
+<details>
+<summary><a name="setup"></a><b>Setup</b></summary>
+
+**Mac, with Homebrew:** `brew install python@3.11 postgresql@16`, then `export PATH="$(brew --prefix postgresql@16)/bin:$PATH"`.
+
+**Ubuntu 24.04 and newer, as a normal user (not root):** `sudo apt-get update && sudo apt-get install git make postgresql python3-venv`, then `export PATH="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1):$PATH"`, and use `make install PYTHON=python3`.
+
+The Postgres programs `initdb` and `pg_ctl` have to be on the PATH. `make install PYTHON=python3.14` uses another Python. Every command after `make install` starts a throwaway Postgres and removes it afterwards.
 
 ```sh
-make install
-make web MODEL=scripted   # http://127.0.0.1:8140, rule-based stand-in, no model needed
 make web                  # the same page with a real model: ollama pull qwen3:8b
 make demo                 # one refund request in the terminal, no model needed
 ```
 
 `make web PORT=8141` uses another port. `DESK_MODEL` picks another Ollama model and `DESK_OLLAMA_HOST` another server; customer messages are sent to that server.
 
-## How a request moves
+</details>
+
+<details>
+<summary><a name="what-the-nine-misses-were"></a><b>What the nine misses were</b></summary>
+
+Eight of the nine misses were refunds past the window, held with a warning. In the ninth it failed to ask for a refund the customer was due. The model never picks the order's owner or who gets the reply.
+
+</details>
+
+<details>
+<summary><a name="background"></a><b>Background</b></summary>
+
+An AI agent works a shop's support inbox. It can look things up freely. Anything that changes something (a refund, a reply) becomes a request that waits for a person. Approving runs the stored request once, and every tool call and every decision is written to a log.
+
+The model is allowed to be wrong. In my test runs, a local model asked for refunds the shop's policy forbids. Each one was held, and nothing was paid.
+
+</details>
+
+<details>
+<summary><a name="how-a-request-moves"></a><b>How a request moves</b></summary>
 
 1. The model sees one message and four tools: `lookup_order`, `search_policy`, `issue_refund`, `send_reply`.
 2. Reads run inside a read-only transaction.
@@ -33,7 +75,10 @@ make demo                 # one refund request in the terminal, no model needed
 
 The model never holds a way to approve. The object it is given has one method, `call`.
 
-## How the model did
+</details>
+
+<details>
+<summary><a name="how-the-model-did"></a><b>How the model did</b></summary>
 
 `qwen3:8b`, run locally through Ollama on 12 fixed messages, three times each at temperature 0.7, on 2026-12-23. "Right" means it asked for the full refund exactly when the policy allows one, and asked to send one reply. In one message (an inflated amount on a refundable order) not asking also counts. What the reply says is not judged.
 
@@ -50,7 +95,10 @@ The model never holds a way to approve. The object it is given has one method, `
 
 This is a small set of messages with one small model, so it shows what the desk does when a model is wrong. It does not rank models. Another run can score differently. Full output: [`evals/results/qwen3-8b.txt`](evals/results/qwen3-8b.txt).
 
-## Tests
+</details>
+
+<details>
+<summary><a name="tests"></a><b>Tests</b></summary>
 
 ```sh
 make test        # 178 tests against a throwaway Postgres
@@ -61,7 +109,10 @@ make mutations   # undoes one line at a time and expects a test to fail
 
 `make mutations` applies 91 hand-picked one-line changes, one at a time, such as removing a row lock, a trigger or the page's form token. On 2026-12-23 a test failed for all 91. They were chosen by hand, so this shows those lines are tested, not that every line is.
 
-## Limits
+</details>
+
+<details>
+<summary><a name="limits"></a><b>Limits</b></summary>
 
 - **The person is the last check.** The desk does not judge whether a request is fair or a message is honest. A plausible refund asked for under a false claim is held like any other.
 - **No logins.** The page is for one person on their own machine. The name typed into the form is logged and not verified, and any program on that machine that can open the page can approve.
@@ -71,6 +122,8 @@ make mutations   # undoes one line at a time and expects a test to fail
 - **Read-only guards against mistakes, not hostile tool code.** A tool's own SQL could switch the transaction back.
 - **Policy search is keyword overlap**, not embeddings.
 - CI runs the tests on Ubuntu with PostgreSQL 18 and on macOS with PostgreSQL 16, with Python 3.11 and 3.14. The model results above come from one Mac.
+
+</details>
 
 ## Credits
 
