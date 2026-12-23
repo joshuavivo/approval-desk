@@ -1,0 +1,37 @@
+# On its own because GitHub sometimes has no Mac free and cancels the job.
+# In tests.yml that turned the whole run red with every other job passing.
+name: macos
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 35  # a passing run has taken 18
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Put the Postgres binaries on the PATH
+        run: |
+          brew install -q postgresql@16
+          echo "$(brew --prefix postgresql@16)/bin" >> "$GITHUB_PATH"
+      - run: initdb --version
+      - run: make install PYTHON=python
+      - run: make test
+      - run: make eval
+      - run: make demo
+      - run: make mutations
