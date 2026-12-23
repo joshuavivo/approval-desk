@@ -70,7 +70,7 @@ make mutations   # undoes one line at a time and expects a test to fail
 - **"Once" covers effects in this database.** A refund here is a row. A payment provider would sit outside the transaction and needs its own idempotency key.
 - **Read-only guards against mistakes, not hostile tool code.** A tool's own SQL could switch the transaction back.
 - **Policy search is keyword overlap**, not embeddings.
-- Run on macOS with Python 3.11 and PostgreSQL 16 only.
+- CI runs the tests on Ubuntu with PostgreSQL 18 and on macOS with PostgreSQL 16, with Python 3.11 and 3.14. The model results above come from one Mac.
 
 ## Credits
 
