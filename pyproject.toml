@@ -1,0 +1,19 @@
+[project]
+name = "approval-desk"
+version = "0.1.0"
+description = "A support-inbox agent whose writes wait for a person."
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = ["psycopg[binary]>=3.2,<4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["desk"]
+
+[tool.setuptools.package-data]
+desk = ["*.sql", "*.css"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
