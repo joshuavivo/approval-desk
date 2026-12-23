@@ -1,0 +1,38 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Put the Postgres binaries on the PATH
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            brew install -q postgresql@16
+            echo "$(brew --prefix postgresql@16)/bin" >> "$GITHUB_PATH"
+          else
+            ls -d /usr/lib/postgresql/*/bin 2>/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q postgresql)
+            ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1 >> "$GITHUB_PATH"
+          fi
+      - run: initdb --version
+      - run: make install PYTHON=python
+      - run: make test
+      - run: make eval
+      - run: make demo
+      - run: make mutations

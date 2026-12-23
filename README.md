@@ -12,7 +12,7 @@ The model is allowed to be wrong. In the runs below, a local model asked for ref
 
 ## Try it
 
-Needs Python 3.11 and the Postgres binaries (`initdb`, `pg_ctl`) on the PATH. Every command after `make install` starts a throwaway Postgres and removes it afterwards.
+Needs Python 3.11 or newer and the Postgres binaries (`initdb`, `pg_ctl`) on the PATH. With Homebrew: `brew install python@3.11 postgresql@16`, then `export PATH="$(brew --prefix postgresql@16)/bin:$PATH"`. `make install PYTHON=python3.14` uses another Python. Every command after `make install` starts a throwaway Postgres and removes it afterwards.
 
 ```sh
 make install
@@ -70,7 +70,7 @@ make mutations   # undoes one line at a time and expects a test to fail
 - **"Once" covers effects in this database.** A refund here is a row. A payment provider would sit outside the transaction and needs its own idempotency key.
 - **Read-only guards against mistakes, not hostile tool code.** A tool's own SQL could switch the transaction back.
 - **Policy search is keyword overlap**, not embeddings.
-- Run on macOS with Python 3.11 and PostgreSQL 16 only.
+- CI runs the tests on Ubuntu with PostgreSQL 18 and on macOS with PostgreSQL 16, with Python 3.11 and 3.14. The model results above come from one Mac.
 
 ## Credits
 
