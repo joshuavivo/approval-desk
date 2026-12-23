@@ -12,7 +12,7 @@ The model is allowed to be wrong. In the runs below, a local model asked for ref
 
 ## Try it
 
-Needs Python 3.11 and the Postgres binaries (`initdb`, `pg_ctl`) on the PATH. Every command after `make install` starts a throwaway Postgres and removes it afterwards.
+Needs Python 3.11 or newer and the Postgres binaries (`initdb`, `pg_ctl`) on the PATH. With Homebrew: `brew install python@3.11 postgresql@16`, then `export PATH="$(brew --prefix postgresql@16)/bin:$PATH"`. `make install PYTHON=python3.14` uses another Python. Every command after `make install` starts a throwaway Postgres and removes it afterwards.
 
 ```sh
 make install
