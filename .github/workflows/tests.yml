@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]  # macOS is in macos.yml
         python-version: ["3.11", "3.14"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,13 +23,8 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Put the Postgres binaries on the PATH
         run: |
-          if [ "$RUNNER_OS" = macOS ]; then
-            brew install -q postgresql@16
-            echo "$(brew --prefix postgresql@16)/bin" >> "$GITHUB_PATH"
-          else
-            ls -d /usr/lib/postgresql/*/bin 2>/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q postgresql)
-            ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1 >> "$GITHUB_PATH"
-          fi
+          ls -d /usr/lib/postgresql/*/bin 2>/dev/null || (sudo apt-get update -q && sudo apt-get install -y -q postgresql)
+          ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1 >> "$GITHUB_PATH"
       - run: initdb --version
       - run: make install PYTHON=python
       - run: make test
