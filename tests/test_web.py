@@ -45,6 +45,14 @@ def forms(html):
     return [dict(re.findall(r'type="hidden" name="(\w+)" value="([^"]*)"', f)) for f in html.split("<form")[1:]]
 
 
+# First, because a page open to the network can take half a minute to start on a Mac, for every test after this one.
+def test_the_page_is_local_and_runs_no_scripts(site):
+    assert site.server.server_address[0] == "127.0.0.1"
+    site("GET", "/")
+    policy = site.headers["content-security-policy"]
+    assert policy.startswith("default-src 'none';") and "script-src" not in policy
+
+
 def test_work_approve_deny_through_the_page(desk, ana, count, site):
     html = site.post("/work", forms(site("GET", "/")[1])[0])
     assert "asked for 2 things" in html
@@ -231,13 +239,6 @@ def test_a_stalled_connection_is_closed(site, monkeypatch):
     with socket.create_connection(("127.0.0.1", site.port), timeout=5) as s:
         s.sendall(b"GET / HT")
         assert s.recv(100) == b""
-
-
-def test_the_page_is_local_and_runs_no_scripts(site):
-    assert site.server.server_address[0] == "127.0.0.1"
-    site("GET", "/")
-    policy = site.headers["content-security-policy"]
-    assert policy.startswith("default-src 'none';") and "script-src" not in policy
 
 
 def test_a_slip_that_waited_past_the_window_is_marked(desk, ana, count, site):
