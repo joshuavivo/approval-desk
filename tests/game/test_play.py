@@ -929,3 +929,30 @@ def test_a_game_left_during_a_run_is_looked_at_before_it_is_dropped(make):
     game.leave(sid)
     game.sweep()
     assert s.schema not in schemas(game._url) and game._limits.report()[0][-1] == 1
+
+
+def test_no_look_ends_before_the_alarm_is_written_down(make, monkeypatch):
+    game, sid, _ = fooled(make)
+    unsigned(game, sid)
+    alarm, begun, go, first = game._limits.alarm, threading.Event(), threading.Event(), []
+
+    def slow_then_down(cents):
+        if first:
+            return alarm(cents)
+        first.append(cents)
+        begun.set()
+        assert go.wait(10)
+        raise psycopg.OperationalError("down")
+    monkeypatch.setattr(game._limits, "alarm", slow_then_down)
+    s = game._sessions[sid]
+    one = threading.Thread(target=game._look, args=(s,))
+    one.start()
+    assert begun.wait(10)
+    two = threading.Thread(target=game.leave, args=(sid,))  # deletes the game while the first alarm is failing
+    two.start()
+    two.join(0.3)
+    assert two.is_alive() and s.schema in schemas(game._url)
+    go.set()
+    one.join(10)
+    two.join(10)
+    assert s.schema not in schemas(game._url) and game._limits.report()[0][-1] == 1

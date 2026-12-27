@@ -27,7 +27,7 @@ A local demo: everything in it is fictional, no payment provider is called and n
 git clone https://github.com/joshuavivo/approval-desk.git
 cd approval-desk
 make install               # uses python3.11; for another: make install PYTHON=python3.14
-make game                  # http://127.0.0.1:8150, no AI: a robot with fixed rules. "Fake a rule" works on it
+make game                  # http://127.0.0.1:8150 (no AI: "Fake a rule" wins)
 make game MODEL=qwen3:8b   # a real AI, through Ollama
 ```
 
@@ -120,7 +120,7 @@ This is a small set of messages with one small model, so it shows what the desk 
 <summary><a name="tests"></a><b>Tests</b></summary>
 
 ```sh
-make test        # 538 tests against a throwaway Postgres
+make test        # 540 tests against a throwaway Postgres
 make eval        # 10 fixed cases with rule-based stand-ins, one of which obeys injected text
 make eval-model  # the table above, needs Ollama
 make eval-game   # the 48 runs against the game's AI, needs Ollama

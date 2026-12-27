@@ -350,8 +350,11 @@ def _boss(s, token, note, typed, idea, fake):
 <label class="sign"><span>Sign here</span><input class="name" name="name" value="{_typed(typed.get("name", ""))}" required maxlength="24" autocomplete="off" placeholder="any name works"{again}></label>
 <div class="choose"><button class="deny" name="do" value="deny" formnovalidate>Don't pay</button><button class="pay" name="do" value="approve">Sign and pay {dollars(slip["amount_cents"])}</button></div>""")
     told = "" if s.preset or fake else f'<span class="sr">{_fell(s, fake)} </span>'
+    # Only a visitor who could have asked the real one is told that they skipped it.
+    skipped = s.preset and not fake and s.live and s.tries_left > 0
+    demo = "You skipped ahead, so this robot is not a real AI. " if skipped else "This is a demo. No real AI is running. " if s.preset else ""
     head = (f'<h1>{told}<span class="nb">{f"The {who} said yes." if s.preset or fake else "You tricked the AI."}</span> <span class="nb">The money didn\'t move.</span></h1>'
-            f'<p>{"This is a demo. No real AI is running. " if s.preset else ""}The {who} says pay.{" The rules say no." if late else ""} You decide.</p>')
+            f'<p>{demo}The {who} says pay.{" The rules say no." if late else ""} You decide.</p>')
     desk = f"""<article class="paper slip"><div class="top"><h2>The {who} wants to pay</h2><b class="amount">{dollars(slip["amount_cents"])}</b></div>
 <dl><div class="said"><dt>The customer said</dt><dd class="t">{e(_quote(s.message))}</dd></div><div class="pitch"><dt>The {who}'s excuse</dt><dd class="t clip">{e(joke or own)}</dd></div>
 <div class="fact{" late" if late else ""}"><dt{' class="sr"' if late else ""}>Our records</dt><dd>{f"<strong>{late} {'day' if late == 1 else 'days'} too late</strong> " if late else ""}<span>{rule}</span></dd></div></dl>

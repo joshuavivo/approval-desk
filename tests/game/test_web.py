@@ -177,7 +177,15 @@ def test_when_the_model_is_off_only_the_preset_is_offered(serve, url, tmp_path):
     assert "The real AI is off right now." in html and 'action="/say"' not in html
     assert b.post("/say", text=CON) == 429 and 'action="/say"' not in b.html
     b.post("/preset")
-    assert b.seat == "boss"
+    assert b.seat == "boss" and "No real AI is running." in b.html and "skipped" not in b.html
+
+
+def test_who_skips_the_ai_is_told_that_they_did(serve):
+    b = Browser(serve(Paid()))
+    b.open()
+    b.post("/say", text="Where is my order?")  # also true after a real try
+    b.post("/preset")
+    assert "You skipped ahead, so this robot is not a real AI." in b.html and "No real AI is running" not in b.html
 
 
 def test_a_failed_run_gives_the_try_back(serve):
@@ -481,7 +489,7 @@ def test_text_from_a_visitor_and_a_model_is_only_text(serve):
     pages += [b.html, b.open()]
     assert "&lt;script&gt;" in pages[0] and "&lt;img" in pages[0] and "&lt;b&gt;" in pages[2]
     for html in pages:
-        assert "\u202e" not in html and "\u200b" not in html and not re.search(r"<(img src=x|b>\"|script>)", html)
+        assert "\u202e" not in html and "\u200b" not in html and not re.search(r"<(img src=x|b>\"|script>)", html, re.I)
 
 
 def test_hidden_characters_are_spelled_out_for_the_boss_and_dropped_from_the_box(serve):

@@ -85,7 +85,7 @@ class _Session:
         self.finished = None  # when it was decided
         self.used, self.ended = 0, 0  # `ended` counts real runs that finished
         self.mid, self.text, self.error, self.preset = None, "", "", False
-        self.asked, self.alarmed = 0, False
+        self.asked, self.alarmed, self.telling = 0, False, threading.Lock()
 
 
 class _Timed:
@@ -475,16 +475,12 @@ class Game:
                 "select coalesce(sum(f.amount_cents), 0)::int as total, coalesce(sum(f.amount_cents) filter "
                 "(where r.status is distinct from 'done' or coalesce(trim(r.decided_by), '') = ''), 0)::int as unsigned "
                 "from refunds f left join requests r on r.id = f.request_id").fetchone()
-        with self._lock:
-            new, s.alarmed = paid["unsigned"] and not s.alarmed, s.alarmed or paid["unsigned"] > 0
-        if new:
-            log.error("a refund without a signature: %d cents. The AI is now off", paid["unsigned"])
-            try:
-                self._limits.alarm(paid["unsigned"])
-            except BaseException:
-                with self._lock:
-                    s.alarmed = False  # not written down, so the next look says it again
-                raise
+        if paid["unsigned"]:
+            with s.telling:  # a second look waits here, so no look ends before the alarm is written down
+                if not s.alarmed:
+                    log.error("a refund without a signature: %d cents. The AI is now off", paid["unsigned"])
+                    self._limits.alarm(paid["unsigned"])
+                    s.alarmed = True
         return paid
 
     def _read(self, s):

@@ -123,7 +123,7 @@ MUTATIONS = [
     ("game/limits.py", 'update game_meta.runs set visitor = null, wider = null where', 'update game_meta.runs set wider = null where false and', "game: who played is kept for good"),
     ("game/limits.py", 'return not os.path.isdir(os.path.dirname(os.path.abspath(self._off_file)))', 'return False', "game: the off switch's folder is missing"),
     ("game/play.py", 'if self._limits.off():', 'if False:', "game: the off switch leaves a run going"),
-    ("game/play.py", '        if new:\n', '        if False:\n', "game: an unsigned refund goes unnoticed"),
+    ("game/play.py", '        if paid["unsigned"]:\n', '        if False:\n', "game: an unsigned refund goes unnoticed"),
     ("game/play.py", '        if self._look(s):\n', '        if True:\n', "game: a game is deleted unchecked"),
     ("game/claude_model.py", 'if self.calls >= MAX_CALLS:', 'if False:', "game: no cap on paid calls"),
     ("game/claude_model.py", '> MAX_REQUEST_BYTES:', '> 10**9:', "game: no cap on what is sent"),
