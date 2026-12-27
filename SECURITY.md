@@ -10,6 +10,7 @@ that is worth reporting.
 - An approved request that runs twice, or runs with different contents than the person saw.
 - Text from a customer or a model that runs as code in the page.
 - Another website getting the page to approve something.
+- In the game: spending past the daily budget, more tries than allowed, or seeing someone else's game.
 
 Report privately: Security, then "Report a vulnerability" on this repository, or email
 **security@shadowvivo.com**. No bounty is offered.
