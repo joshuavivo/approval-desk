@@ -1,19 +1,21 @@
 [project]
 name = "approval-desk"
-version = "0.1.0"
+version = "0.2.0"
 description = "A support-inbox agent whose writes wait for a person."
 requires-python = ">=3.11"
 license = {text = "MIT"}
 dependencies = ["psycopg[binary]>=3.2,<4"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+claude = ["anthropic>=2.25,<3", "httpx2"]
+dev = ["pytest>=8", "anthropic>=2.25,<3", "httpx2"]
 
 [tool.setuptools]
-packages = ["desk"]
+packages = ["desk", "game"]
 
 [tool.setuptools.package-data]
 desk = ["*.sql", "*.css"]
+game = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

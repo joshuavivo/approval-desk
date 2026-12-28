@@ -12,7 +12,7 @@ chmod 700 "$dir"
 cleanup() { pg_ctl -D "$dir/data" -m fast stop >/dev/null 2>&1; rm -rf "$dir"; }
 trap cleanup EXIT
 initdb -D "$dir/data" -U desk -A trust >"$dir/init.log" 2>&1 || { cat "$dir/init.log" >&2; exit 2; }
-pg_ctl -D "$dir/data" -o "-c listen_addresses='' -k '$dir' -c unix_socket_permissions=0700" \
+pg_ctl -D "$dir/data" -o "-c listen_addresses='' -k '$dir' -c unix_socket_permissions=0700 -c max_connections=400" \
   -l "$dir/pg.log" -w start >/dev/null 2>&1 || { echo "could not start Postgres:" >&2; cat "$dir/pg.log" >&2; exit 2; }
 createdb -h "$dir" -U desk desk || exit 2
 export DATABASE_URL="postgresql://desk@/desk?host=$dir"

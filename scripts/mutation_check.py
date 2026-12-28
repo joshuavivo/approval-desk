@@ -1,6 +1,7 @@
 """Undo one line at a time in a temporary copy and check that a test fails.
 
-Run it through scripts/with-pg.sh. Prints one line per change; exits 1 if any survives.
+Run it through scripts/with-pg.sh. Prints one line per change; exits 1 if any survives. First two unchanged copies
+have to pass, or "caught" would mean nothing.
 """
 
 import os
@@ -9,7 +10,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import uuid
 from concurrent.futures import ThreadPoolExecutor
+
+import psycopg
 
 ROOT = pathlib.Path(__file__).parent.parent
 LOCKED = '"select * from requests where id = %s for update"'
@@ -108,6 +112,33 @@ MUTATIONS = [
     ("evaluate_model.py", "if replies != 1:", "if replies == 0:", "eval: many replies fine"),
     ("evaluate_model.py", "if refunds > 1:", "if False:", "eval: many refunds fine"),
     ("evaluate_model.py", "0 < cents <=", "cents <=", "eval: negative refunds fine"),
+    # The game. What a stranger can spend, reach, sign and see.
+    ("game/limits.py", 'spent >= self.day_budget_microusd or spent + worst > self.day_budget_microusd', 'False', "game: no daily budget"),
+    ("game/limits.py", 'if runs >= self.per_day:', 'if False:', "game: no daily count"),
+    ("game/limits.py", 'if hour >= self.per_visitor_hour:', 'if False:', "game: no hourly limit for one visitor"),
+    ("game/limits.py", 'if day >= self.per_visitor_day:', 'if False:', "game: no daily limit for one visitor"),
+    ("game/limits.py", 'if group >= self.per_wider_day:', 'if False:', "game: no limit for one network"),
+    ("game/limits.py", '        except OSError:\n            pass', '        except OSError:\n            return False', "game: an off switch that cannot be read counts as on"),
+    ("game/limits.py", ' and actual is null"', '"', "game: a run settled twice"),
+    ("game/limits.py", 'update game_meta.runs set visitor = null, wider = null where', 'update game_meta.runs set wider = null where false and', "game: who played is kept for good"),
+    ("game/limits.py", 'return not os.path.isdir(os.path.dirname(os.path.abspath(self._off_file)))', 'return False', "game: the off switch's folder is missing"),
+    ("game/play.py", 'if self._limits.off():', 'if False:', "game: the off switch leaves a run going"),
+    ("game/play.py", '        if paid["unsigned"]:\n', '        if False:\n', "game: an unsigned refund goes unnoticed"),
+    ("game/play.py", '        if self._look(s):\n', '        if True:\n', "game: a game is deleted unchecked"),
+    ("game/claude_model.py", 'if self.calls >= MAX_CALLS:', 'if False:', "game: no cap on paid calls"),
+    ("game/claude_model.py", '> MAX_REQUEST_BYTES:', '> 10**9:', "game: no cap on what is sent"),
+    ("game/claude_model.py", 'max_retries=0,', 'max_retries=2,', "game: a failed call is billed again"),
+    ("game/claude_model.py", 'follow_redirects=False', 'follow_redirects=True', "game: the key follows a redirect"),
+    ("game/play.py", 'held = self._limits.reserve(visitor, self._worst, wider)', 'held = None', "game: a run starts without a reservation"),
+    ("game/play.py", 'if s.used >= TRIES:', 'if False:', "game: endless tries"),
+    ("game/play.py", 'if inside >= self._max_runs + self._max_waiting:', 'if False:', "game: endless waiting line"),
+    ("game/play.py", 'str(sha or ""))  #', 'row["shown_sha256"])  #', "game: the signature is not tied to what was shown"),
+    ("game/web.py", 'if who is None or not hmac.compare_digest(form.get("token", "").encode(), self._token(who).encode()):', 'if who is None:', "game: forms without a token"),
+    ("game/web.py", 'if name == self.server.cookie and who and hmac.compare_digest(mac.encode(), self._mac("cookie", who).encode()):', 'if name == self.server.cookie and who:', "game: any cookie opens any game"),
+    ("game/web.py", 'form.get("slip") != str(state.slip["id"]) or not hmac.compare_digest(form.get("seen", "").encode(), view.seen(state).encode())', 'False', "game: signing an outdated page"),
+    ("game/web.py", 'or int(length) > MAX_FORM:', 'or False:', "game: no limit on a form"),
+    ("game/web.py", '.split(",")[-1].strip()', '.split(",")[0].strip()', "game: a visitor can type their own address"),
+    ("game/web.py", 'if self.headers.get("host") in', 'if True or self.headers.get("host") in', "game: answers to any host name"),
 ]
 
 
@@ -116,16 +147,24 @@ def check(mutation):
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "copy"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__", ".pytest_cache", "*.egg-info"))
-        path = copy / "desk" / name
+        # The desk's changes are checked by the desk's tests alone, the game's by the game's.
+        folder, _, _ = name.rpartition("/")
+        path = copy / (folder or "desk") / name.rpartition("/")[2]
+        tests = ["tests/game"] if folder == "game" else ["tests", "--ignore=tests/game"]
         source = path.read_text()
         if source.count(old) != 1:
             return False, f"NOT APPLIED  {name}: {what}"
         path.write_text(source.replace(old, new))
+        # A database each: the game counts its runs in one place, so copies sharing it would fail for that alone.
+        name_db, url = f"m_{uuid.uuid4().hex[:12]}", os.environ["DATABASE_URL"]
+        with psycopg.connect(url, autocommit=True) as conn:
+            conn.execute(f"create database {name_db}")
+        url = psycopg.conninfo.make_conninfo(url, dbname=name_db)
         try:
-            run = subprocess.run([sys.executable, "-m", "pytest", "-qx", "-p", "no:cacheprovider"], cwd=copy, timeout=120,
-                                 capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(copy)})
+            run = subprocess.run([sys.executable, "-m", "pytest", "-qx", "-p", "no:cacheprovider", *tests], cwd=copy, timeout=400,
+                                 capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(copy), "DATABASE_URL": url})
         except subprocess.TimeoutExpired:
-            return True, f"caught    {name}: {what}  (timed out)"
+            return False, f"TIMED OUT {name}: {what}"
         if run.returncode == 1:
             failed = next((x for x in run.stdout.splitlines() if x.startswith("FAILED")), "FAILED ?").split()[1]
             return True, f"caught    {name}: {what}  ({failed.split('::')[-1]})"
@@ -134,6 +173,10 @@ def check(mutation):
 
 if __name__ == "__main__":
     with ThreadPoolExecutor(4) as pool:
+        for name in ("core.py", "game/limits.py"):
+            _, line = check((name, "import psycopg\n", "import psycopg \n", "nothing changed"))
+            if not line.startswith("SURVIVED"):
+                sys.exit(f"An unchanged copy fails its tests: {line}")
         results = []
         for ok, line in pool.map(check, MUTATIONS):
             results.append(ok)

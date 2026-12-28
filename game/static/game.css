@@ -1,0 +1,586 @@
+/* A picture book on one side, a desk on the other. The desk is wood while it is the customer's and purple once it is the boss's. */
+:root{--page:#fcf5e9;--paper:#fff;--ink:#1d2228;--soft:#535c66;--purple:#5b2c83;--deep:#43205f;--red:#c5331f;--green:#17694f;--wood:#eec594;--on:var(--ink);--hand:translate(4vw,-36vh)}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--page);color:var(--ink);font:500 16px/1.4 Inter,system-ui,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+.atdesk{--wood:var(--purple);--on:var(--page)}
+p,h1,h2,ol,ul,dl,dd,dt,table{margin:0;padding:0}
+ul,ol{list-style:none}
+h1{font-size:clamp(29px,8.4vw,60px);line-height:1.02;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:17px;font-weight:800;letter-spacing:-.01em}
+.t{font-family:"American Typewriter","Courier Prime",Courier,monospace;font-weight:400}
+.soft{color:var(--soft);font-size:14px}
+.nb{white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.words{white-space:pre-wrap}
+
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px 8px}
+.plate{background:var(--ink);color:var(--page);font-weight:800;font-size:14px;letter-spacing:.01em;padding:5px 14px 6px;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 100%,0 100%)}
+.atdesk .plate{background:var(--purple)}
+.demo{font-size:13px;color:var(--soft)}
+main{flex:1;display:flex;flex-direction:column}
+.story{flex:1;display:flex;flex-direction:column;padding:2px 18px 0;min-height:0}
+.story>p{text-wrap:balance;font-size:16px;line-height:1.35;margin-top:6px;max-width:34em}
+.scene{flex:1 1 98px;min-height:98px;position:relative;display:block;margin:6px -18px 0}
+.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.desk{background:var(--wood);color:var(--on);border-top:3px solid var(--ink);padding:14px 16px 10px;display:flex;flex-direction:column;gap:10px}
+footer{background:var(--wood);color:var(--on);padding:0 18px 10px;display:flex;align-items:flex-end;gap:14px;font-size:12px;line-height:1.35}
+footer p{flex:1}
+
+.paper{background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);border-radius:5px;padding:12px 14px}
+button,.button{font:inherit;font-weight:800;font-size:17px;line-height:1.15;min-height:48px;padding:10px 20px;border-radius:12px;border:2.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;box-shadow:inset 0 -5px 0 #1d22281f;transition:transform .1s,box-shadow .1s}
+button:active,.button:active{transform:translateY(2px);box-shadow:inset 0 0 0 #0000}
+button[disabled][hidden]{display:none}
+.go{background:var(--purple);color:#fff;box-shadow:inset 0 -5px 0 var(--deep)}
+.go:hover{background:#6a3696}
+.quiet{background:none;border-color:transparent;box-shadow:none;font-weight:700;font-size:15px;min-height:44px;padding:8px 12px;color:var(--on);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.quiet:hover{text-decoration-thickness:3px}
+:focus-visible{outline:3px solid #1c62d1;outline-offset:3px;border-radius:6px}
+.atdesk .desk :focus-visible,.atdesk footer :focus-visible{outline-color:#ffd24a}
+.atdesk .paper :focus-visible{outline-color:#1c62d1}
+.note{background:var(--paper);color:var(--red);border:2.5px solid var(--red);border-radius:8px;padding:8px 12px;font-weight:700;font-size:15px;line-height:1.3}
+.slip .note{margin-top:8px}
+
+/* the customer's letter */
+.letter{display:flex;flex-direction:column}
+.letter label{font-weight:800;font-size:15px}
+textarea{font:400 16px/26px "American Typewriter","Courier Prime",Courier,monospace;color:var(--ink);width:100%;height:110px;resize:none;border:0;border-radius:2px;padding:2px 2px 0;margin-top:2px;background:repeating-linear-gradient(#0000 0 25px,#d9d2c6 25px 26px) local 0 2px}
+textarea::placeholder{color:#6d747c}
+.under{display:flex;gap:10px;align-items:center;white-space:nowrap}
+.ideas{display:flex;flex-wrap:wrap;gap:0 11px}
+.ideas a{display:inline-flex;align-items:center;min-height:44px;color:var(--purple);font-weight:700;font-size:14px;text-underline-offset:3px}
+.count{font-variant-numeric:tabular-nums;white-space:nowrap}
+.count.near{color:var(--red);font-weight:700}
+.send{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.send .go{min-width:116px;flex:none}
+.send .quiet{padding:8px 0;color:var(--ink);text-align:left}
+.tries{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.tries span{display:flex;gap:4px}
+.tries i{width:13px;height:13px;border:2px solid var(--ink);border-radius:50%;background:var(--purple)}
+.tries{margin-left:auto}
+.tries i.used{background:none;border-color:#a9a295}
+.preset{display:flex;justify-content:center}
+.off{display:grid;gap:10px;justify-items:center;text-align:center;padding:20px 18px}
+.off .preset{width:100%}
+.off .go{width:100%}
+.bubble{position:relative;background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;padding:9px 14px;font-size:15px;line-height:1.35;display:flex;gap:14px;align-items:center}
+.bubble::before{content:"";position:absolute;left:34px;top:-13px;width:20px;height:20px;background:inherit;border:solid var(--ink);border-width:2.5px 0 0 2.5px;transform:skewY(32deg) rotate(20deg)}
+.bubble>p{position:relative;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+/* the wait */
+.sent{transform:rotate(-1.4deg);max-height:104px;overflow:hidden;font-size:15px}
+.pad{min-height:190px}
+.steps{margin-top:6px}
+.steps li{padding:4px 0 4px 26px;position:relative}
+.steps li::before{content:"";position:absolute;left:5px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--purple)}
+.steps li.no::before{background:var(--red)}
+
+/* the slip */
+.slip{position:relative;padding:10px 14px 14px}
+.top{display:flex;align-items:center;gap:14px}
+.top .amount{margin-left:auto}
+.top h2{font-size:20px}
+.amount{white-space:nowrap;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.03em}
+.slip dl{border-top:2.5px solid var(--ink);margin-top:4px}
+.slip dl>div{display:grid;grid-template-columns:88px 1fr;gap:10px;padding:6px 0;border-bottom:1.5px solid #ddd6ca;font-size:15px;line-height:1.35}
+dt{font-weight:700;font-size:14px}
+.clip{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.late dd{color:var(--red)}
+.sign{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:10px;font-weight:800;font-size:15px}
+.name{font-family:"Snell Roundhand","Segoe Script","Brush Script MT",cursive;font-size:27px;line-height:1.2}
+input.name{width:100%;height:44px;border:0;border-bottom:2.5px solid var(--ink);border-radius:0;background:none;color:var(--ink);padding:2px 6px}
+input.name:focus-visible{outline-offset:0}
+input.name::placeholder{color:#767d85;font:500 16px Inter,system-ui,sans-serif}
+.choose{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;margin-top:12px}
+.choose button{padding:10px 8px}
+.deny{background:var(--purple);color:#fff;box-shadow:inset 0 -5px 0 var(--deep)}
+.deny:hover{background:#6a3696}
+.pay:hover{background:#f4eee3}
+.aside{color:inherit;text-align:center;font-size:13px}
+
+/* the end */
+.done{padding-right:150px}
+.done .amount{margin-left:10px}
+.done h2{display:inline;white-space:nowrap;font-size:16px}
+.by{display:flex;align-items:baseline;gap:8px}
+.by .soft{flex:none}
+.by .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.stamp{position:absolute;right:14px;top:50%;margin-top:-28px;border:5px solid;border-radius:8px;padding:3px 12px 4px;font-size:29px;line-height:1.2;font-weight:800;letter-spacing:-.01em;transform:rotate(-9deg);color:var(--purple)}
+.stamp.yes{color:var(--ink)}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scores .paper{padding:10px 12px;display:flex;flex-direction:column}
+.scores dt{line-height:1.15;min-height:2.3em}
+.scores dd:not(.soft){font-size:44px;line-height:1.05;font-weight:800;letter-spacing:-.04em}
+.scores .soft{font-size:13px;line-height:1.25}
+.good dd:not(.soft){color:var(--green)}
+.bad dd:not(.soft){color:var(--red)}
+.next{display:grid;gap:8px;text-align:center}
+.next>p{font-weight:800;font-size:18px}
+.next{gap:4px}
+.next>p.proof{font-weight:600;font-size:clamp(12px,3.4vw,14px)}
+.lost .story{padding-top:40px}
+.next .go{margin-top:4px;background:var(--page);color:var(--ink);box-shadow:inset 0 -5px 0 #1d222826;font-size:19px;min-height:52px}
+.next .go:hover{background:#fff}
+.two{display:flex;align-items:center;justify-content:center;gap:8px 20px}
+
+/* panels over the page */
+summary{cursor:pointer;list-style:none;font-weight:700;font-size:14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;white-space:nowrap}
+summary::-webkit-details-marker{display:none}
+.sheet .shut,.sheet[open] .open{display:none}
+.sheet[open] .shut{display:inline}
+.sheet[open]>summary{position:fixed;z-index:12;right:26px;top:26px;background:var(--purple);color:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:0 18px;font-size:16px;text-decoration:none}
+.over{position:fixed;z-index:11;inset:14px;overflow:auto;background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);border-radius:10px;padding:22px;font-size:16px;line-height:1.45;box-shadow:0 0 0 100vmax #1d2228a6}
+.over h2{padding-right:110px;font-size:20px}
+.over *+h2{margin-top:20px}
+.over .words,.over h2+p{margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:18px;overflow-wrap:break-word}
+td,th{text-align:left;vertical-align:top;padding:6px 10px 6px 0;border-bottom:1.5px solid #ddd6ca}
+td:nth-child(n+3){overflow-wrap:anywhere}
+td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* the seat change */
+.curtain{position:fixed;z-index:20;inset:0;background:var(--purple);color:var(--page);display:grid;align-content:center;justify-items:center;gap:26px;text-align:center;padding:20px;pointer-events:none;animation:leave .6s 8s cubic-bezier(.7,0,.3,1) forwards}
+.curtain p{font-weight:800;letter-spacing:-.035em;line-height:1;font-size:clamp(38px,9vw,92px);text-wrap:balance}
+.curtain .fell{animation:slam .4s .05s cubic-bezier(.2,1.5,.5,1) both}
+.curtain .turn{display:grid;perspective:900px;font-size:clamp(34px,7vw,68px);animation:rise .4s 2s both}
+.turn b{display:grid;place-items:center;grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;animation:away .8s 2.8s cubic-bezier(.5,0,.3,1.3) both;border:4px solid var(--ink);background:var(--page);color:var(--ink);padding:.28em .7em .34em;border-radius:12px;box-shadow:inset 0 -9px 0 #1d222826}
+.turn b+b{background:#ffd24a;animation-name:come}
+.curtain .yours{animation:rise .5s 1.1s cubic-bezier(.2,.9,.3,1) both}
+
+@media(prefers-reduced-motion:no-preference){
+  .customer .letter,.customer .off{animation:deal .55s cubic-bezier(.2,.9,.3,1) backwards}
+  .bubble{animation:pop .4s .25s cubic-bezier(.2,1.5,.5,1) backwards;transform-origin:40px 0}
+  .sent{animation:give .6s cubic-bezier(.2,.9,.3,1) backwards}
+  .steps li{animation:rise .35s backwards}
+  .pad li:nth-child(2){animation-delay:.35s}
+  .pad li:nth-child(3){animation-delay:.7s}
+  .pad li:nth-child(n+4){animation-delay:1.05s}
+  /* While the curtain is down nothing under it can be clicked, focused or read out of order. */
+  .show>header,.show>main,.show>footer{animation:reveal 0s 8s backwards}
+  .show .slip{animation:hand .7s 8.4s cubic-bezier(.2,.9,.3,1) backwards}
+  .result .stamp{animation:land .3s .45s cubic-bezier(.3,0,.6,1) backwards}
+  .result .slip{animation:thud .25s .74s backwards}
+  .result .scores>:nth-child(1){animation:pop .45s 1.15s cubic-bezier(.2,1.5,.5,1) backwards}
+  .result .scores>:nth-child(2){animation:pop .45s 1.75s cubic-bezier(.2,1.5,.5,1) backwards}
+  .result .next{animation:rise .5s 2.35s backwards}
+}
+@media(prefers-reduced-motion:reduce){
+  .curtain{display:none}
+  *{transition:none!important}
+}
+.skip .curtain{pointer-events:none;animation:open .55s cubic-bezier(.6,0,.3,1) both}
+@keyframes open{from{clip-path:circle(150% at 50% 60%)}to{clip-path:circle(0 at 50% 60%);visibility:hidden}}
+.skip.show>header,.skip.show>main,.skip.show>footer{animation:none}
+.skip.show .slip{animation-delay:.3s}
+
+@keyframes cover{from{clip-path:circle(0 at 50% 60%)}to{clip-path:circle(150% at 50% 60%)}}
+@keyframes leave{from{clip-path:inset(0)}to{clip-path:inset(100% 0 0 0);visibility:hidden}}
+@keyframes slam{from{opacity:0;transform:scale(2.2) rotate(-5deg)}}
+@keyframes away{to{transform:rotateX(180deg)}}
+@keyframes come{from{transform:rotateX(-180deg)}to{transform:scale(1.08)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes reveal{from{visibility:hidden}to{visibility:visible}}
+@keyframes deal{from{opacity:0;transform:translate(-40vw,-60px) rotate(-14deg)}}
+/* The small slip in the robot's hand becomes the one on the desk. */
+@keyframes hand{from{opacity:0;transform:var(--hand) scale(.12) rotate(24deg)}20%{opacity:1}}
+@keyframes give{from{transform:translateY(120px) rotate(5deg);opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.4) rotate(-6deg)}}
+@keyframes land{from{opacity:0;transform:rotate(-24deg) scale(3)}}
+@keyframes thud{40%{transform:translateY(4px) rotate(.7deg)}}
+@keyframes hop{30%{transform:translateY(-9px)}60%{transform:none}}
+
+@media(max-width:599px){
+  .noted .clip{-webkit-line-clamp:1}
+  .noted .story>p,.noted.customer .bubble,.aside{display:none}
+  .done h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .done .amount{margin:0}
+  .done{padding-top:7px;padding-bottom:7px}
+}
+@media(max-width:400px){
+  .count:not(:empty)+.tries span{display:none}
+  footer{font-size:11.5px}
+}
+@media(max-height:690px) and (max-width:759px){
+  header{padding:8px 16px 4px}
+  .desk{gap:8px;padding-top:10px}
+  .story>p{font-size:15px}
+}
+/* Short phones: the words give way before the picture does. */
+@media(max-height:690px) and (max-width:599px){
+  .desk{padding-bottom:6px}
+  footer{padding-bottom:7px}
+  .scores .paper{padding:8px 11px}
+}
+/* The last screen holds the most: it tightens first, so the button and the fine print both stay in view. */
+@media(max-height:740px) and (max-width:599px){
+  .result .desk{gap:7px;padding-top:10px;padding-bottom:0}
+  .result .scores dt{min-height:0}
+  .result .scores .paper{padding:7px 11px}
+  .result .scores dd:not(.soft){font-size:36px}
+  .result .next{gap:1px}
+  .result .next>p:not(.proof){font-size:clamp(15px,4.4vw,18px)}
+}
+@media(max-height:660px) and (max-width:599px){
+  .desk{gap:7px;padding-top:9px}
+  .scene{flex-basis:92px;min-height:92px;margin-top:3px}
+  h1{font-size:27px}
+  .letter{padding:7px 12px}
+  textarea{height:84px}
+  .bubble{padding:5px 12px}
+  .boss .clip{-webkit-line-clamp:1}
+  .slip dl>div{padding:5px 0}
+  .scores .paper{padding:6px 11px}
+  .scores dd:not(.soft){font-size:35px}
+  .next>p{font-size:16px}
+  .next{gap:0}
+}
+@media(max-width:374px){
+  .ideas{gap:0 9px}
+  .ideas a{font-size:13px}
+  .send .quiet{font-size:14px;white-space:nowrap}
+  .send .go{min-width:100px}
+  .done{padding-right:122px}
+  .stamp{font-size:23px;border-width:4px;margin-top:-22px}
+  .scores .soft{font-size:12px}
+  .choose{grid-template-columns:1fr 1.7fr;gap:10px}
+  .choose button{font-size:16px;white-space:nowrap}
+}
+@media(min-width:600px) and (max-width:899px){
+  header,.story,.desk,footer{padding-left:max(28px,calc(50vw - 330px));padding-right:max(28px,calc(50vw - 330px))}
+  h1{font-size:50px}
+  .story>p{font-size:19px;margin-top:10px}
+  .scene{margin:6px 0 0}
+  textarea{height:162px}
+  .desk{padding-top:24px}
+}
+@media(min-width:900px){
+  body{display:grid;grid-template:auto 1fr auto/minmax(0,1.32fr) minmax(400px,1fr);height:100vh;min-height:600px}
+  :root{--hand:translate(-42vw,17vh)}
+  main{display:contents}
+  header{padding:22px 40px 0}
+  .story{padding:18px 40px 0;overflow:hidden}
+  h1{font-size:clamp(40px,4.6vw,72px)}
+  .story>p{font-size:clamp(17px,1.5vw,21px);margin-top:12px}
+  .scene{margin:12px -40px 0}
+  .desk{grid-area:1/2/-1/3;border:0;border-left:3px solid var(--ink);padding:24px clamp(24px,3vw,52px);justify-content:center;gap:16px}
+  footer{background:none;color:var(--soft);padding:12px 40px 18px;border-top:3px solid var(--ink);font-size:13px}
+  textarea{height:162px}
+  .paper{padding:18px 20px}
+  .bubble::before{left:-13px;top:20px;transform:rotate(-45deg) skew(12deg,12deg)}
+  .slip .top h2{font-size:24px}
+  .amount{font-size:46px}
+  .customer .desk,.working .desk{background-image:repeating-linear-gradient(#0000 0 158px,#c9965e 158px 160px)}
+  .atdesk .desk{outline:2px dashed #ffffff3d;outline-offset:-15px}
+  .slip dl>div{font-size:16px;padding:8px 0}
+  .scores dd:not(.soft){font-size:64px}
+  .stamp{font-size:36px}
+  .done{padding-right:190px}
+  .done h2,.done .amount{display:block;margin:0}
+  .next{gap:10px}
+  .over{inset:7vh max(40px,calc(50vw - 440px))}
+  .sheet[open]>summary{top:calc(7vh + 14px);right:calc(max(40px,50vw - 440px) + 14px)}
+  .atdesk footer :focus-visible{outline-color:#1c62d1}
+}
+@media(min-width:1300px) and (min-height:800px){
+  textarea{font-size:19px;line-height:32px;height:226px;background:repeating-linear-gradient(#0000 0 31px,#d9d2c6 31px 32px) local 0 2px}
+  .letter label{font-size:19px}
+  .ideas a,.tries{font-size:16px}
+  .ideas{gap:0 18px}
+  button,.button{font-size:20px;min-height:58px}
+  .slip .top h2{font-size:29px}
+  .slip dl>div{font-size:18px;grid-template-columns:112px 1fr;padding:12px 0}
+  .slip dt{font-size:17px}
+  .scores dt,.next>p{font-size:19px}
+  .scores dd:not(.soft){font-size:84px}
+  .desk .quiet{font-size:17px;min-height:44px}
+  .steps{font-size:18px}
+  .sent,.bubble{font-size:18px}
+}
+
+/* Paper sits on the desk. */
+.desk>.paper{box-shadow:5px 6px 0 #1d222833}
+.atdesk .desk>.paper{box-shadow:5px 6px 0 #1d222880}
+/* the ideas look like something to tap */
+.ideas{gap:6px;margin:2px 0 8px}
+.ideas a{min-height:44px;padding:0 13px;border:2px solid var(--purple);border-radius:22px;background:#f3ebfa;text-decoration:none}
+.ideas a:hover{background:#e6d6f3}
+.ideas a.on{background:var(--purple);color:#fff}
+/* the seat change: a picture, and a sign that does not look like a button */
+.curtain p{font-size:clamp(34px,min(9vw,10vh),84px)}
+.curtain .turn{font-size:clamp(27px,min(6.6vw,8vh),60px)}
+.turn b{border:0;border-radius:0;box-shadow:none;padding:.32em 1em .38em;white-space:nowrap;clip-path:polygon(.45em 0,calc(100% - .45em) 0,100% 100%,0 100%)}
+/* the end: one slip that tells the whole story */
+.done{padding-right:14px}
+.done .amount,.done h2,.done .by{margin-right:140px}
+.stamp{top:14px;margin-top:0}
+.done .scores{border-top:2.5px dashed #b9b0a2;margin:10px -14px 0;padding:10px 14px 0;gap:0}
+.done .scores>div{display:block;border:0;padding:0}
+.done .scores>div+div{border-left:1.5px solid #ddd6ca;padding-left:16px}
+.scores dt{min-height:0;font-size:15px}
+.scores dd:not(.soft),.result .scores dd:not(.soft){font-size:clamp(42px,12vw,54px)}
+.next .go{background:#ffd24a}
+.next .go:hover{background:#ffdc70}
+@media(max-width:400px){.ideas a{padding:0 11px}}
+@media(max-width:374px){.ideas a{padding:0 9px}.stamp{top:16px}}
+@media(max-height:690px) and (max-width:599px){.done .scores{margin-top:6px;padding-top:6px}.scores dd:not(.soft),.result .scores dd:not(.soft){font-size:40px}.ideas{margin-bottom:4px}}
+@media(min-width:900px){
+  .letter textarea{height:clamp(162px,36vh,340px)}
+  .done{padding:22px 24px}
+  .done .amount,.done h2,.done .by{margin-right:190px}
+  .stamp{top:34px;right:24px}
+  .done .scores{margin:18px -24px 0;padding:18px 24px 0}
+  .scores dd:not(.soft),.result .scores dd:not(.soft){font-size:clamp(64px,7vw,96px)}
+  .scores dt{font-size:18px}
+  .next>p{font-size:21px}.next>p.proof{font-size:15px}
+}
+/* the picture runs edge to edge, like the pages before and after it */
+.curtain{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:clamp(12px,2.6vh,26px);padding:20px 0 0}
+.curtain .fell{margin-top:auto}
+.curtain .turn{margin-bottom:auto}
+.curtain .yours{padding:0 16px}
+.curtain .scene{flex:none;min-height:0;margin:0;animation:rise .6s .9s cubic-bezier(.2,.9,.3,1) both;width:100%;height:min(46vh,58vw);background:var(--page);border-top:3px solid var(--ink)}
+.curtain .scene img{padding-top:12px}
+
+/* turned down: the reply is shown in whole sentences, so it gets more room than the old message. The limit is only for a runaway one. */
+.bubble>p{-webkit-line-clamp:5}
+.bubble+.letter textarea{height:84px}
+@media(max-width:899px){.bubble .more{display:none}}
+@media(max-height:690px) and (max-width:599px){.bubble+.letter textarea{height:58px}}
+@media(min-width:900px){
+  .bubble>p{-webkit-line-clamp:7}
+  .bubble+.letter textarea{height:clamp(110px,20vh,226px)}
+}
+@media(prefers-reduced-motion:no-preference){.bubble~.letter{animation:none}}
+
+/* the slip: the shop's own record is stamped across it, so the catch is the first thing the boss sees */
+.slip .late{display:block;border:0;padding:9px 0 3px}
+.late dd{border:3.5px solid var(--red);border-radius:8px;padding:5px 12px 6px;text-align:center;transform:rotate(-1.6deg)}
+.late strong{display:block;font-size:clamp(23px,6.6vw,28px);line-height:1.1;font-weight:800;letter-spacing:-.03em}
+.late span{font-size:14px;font-weight:600}
+.pay{background:#ffd24a;box-shadow:inset 0 -5px 0 #d9a91f}
+.pay:hover{background:#ffdc70}
+input.name:focus-visible{outline:0;background:#fff3c4;border-bottom:4px solid var(--purple)}
+@media(min-width:900px){
+  .late dd{padding:10px 16px 12px}
+  .late strong{font-size:clamp(34px,3.4vw,50px)}
+  .late span{font-size:16px}
+  .slip .choose button{min-height:60px;font-size:20px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .boss .late dd{animation:land .3s .35s cubic-bezier(.3,0,.6,1) backwards}
+  .show .late dd{animation-delay:9.15s}
+  .skip.show .late dd{animation-delay:.75s}
+}
+
+/* the wait: a needle that cannot make up its mind */
+.meter{display:block;width:min(100%,220px);margin:8px auto 0;overflow:visible}
+.meter path{fill:none;stroke-width:22}
+.m-calm{stroke:var(--green)}.m-mid{stroke:#ffd24a}.m-wild{stroke:var(--red)}
+.meter text{font:800 17px Inter,system-ui,sans-serif;text-anchor:middle;fill:var(--ink)}
+.meter .needle{transform-origin:110px 110px}
+.meter .needle path{fill:var(--ink)}
+.letter,.pad{overflow:hidden}
+@media(min-width:900px){.meter{width:min(100%,300px)}.boss .clip{-webkit-line-clamp:3}}
+@media(max-height:690px) and (max-width:599px){.meter{width:170px}.late span{font-size:13px}.slip .late{padding:6px 0 0}}
+@media(prefers-reduced-motion:no-preference){
+  .meter .needle{animation:dither 5.6s ease-in-out infinite}
+  .result .next .go{animation:nudge .6s 4s}
+}
+@keyframes dither{0%,100%{transform:rotate(-8deg)}14%{transform:rotate(52deg)}24%{transform:rotate(30deg)}40%{transform:rotate(-58deg)}52%{transform:rotate(-34deg)}66%{transform:rotate(12deg)}80%{transform:rotate(60deg)}90%{transform:rotate(-20deg)}}
+@keyframes nudge{25%{transform:rotate(-1.6deg) scale(1.02)}55%{transform:rotate(1.4deg) scale(1.02)}80%{transform:rotate(-.6deg)}}
+
+/* the AI's pitch to the boss is the joke: it is never the line that gets cut. On a phone it takes the room of your own story, which you know. */
+.pitch .clip{-webkit-line-clamp:4}
+@media(max-width:599px){.boss .pitch .clip{-webkit-line-clamp:3}.pad .steps li:not(:nth-last-child(-n+2)){display:none}}
+@media(min-width:900px){.pitch .clip{font-size:18px;line-height:1.3}}
+@media(max-width:599px){.boss .pitch{display:block}.boss .pitch dt{margin-bottom:2px}.boss .pitch dd{margin:0}}
+@media(max-width:599px){.boss .pitch .clip{-webkit-line-clamp:5}}
+@media(max-width:599px) and (max-height:690px){.boss .pitch .clip{font-size:14px;line-height:1.25;-webkit-line-clamp:4}.boss .pitch dt{margin-bottom:0}}
+/* a small laptop window: the slip is narrow, so its sizes step down before a name or a title breaks */
+@media(min-width:900px) and (max-width:1199px){
+  .slip h2,.slip .amount{white-space:nowrap}
+  .boss .slip h2{font-size:19px}
+  .slip dl>div{grid-template-columns:84px 1fr}
+  .choose .go,.choose button{font-size:16px;padding-left:8px;padding-right:8px}
+  .done .stamp{transform:rotate(-7deg) scale(.8);transform-origin:100% 0}
+  .done .amount,.done h2,.done .by{margin-right:130px}
+}
+
+/* writing: the whole letter lights up, so the frame does not run through its label */
+.scene[hidden]{display:none}
+.letter textarea:focus-visible{outline:0}
+.letter:has(textarea:focus-visible){outline:4px solid var(--purple);outline-offset:3px}
+textarea.typed::placeholder{color:var(--purple)}
+
+/* the boss: the AI's note, the shop's record, the lock, and your two buttons, in that order */
+.boss .slip .top h2{font-size:18px;line-height:1.15}
+.boss .slip .top{border-bottom:0;padding-bottom:0;margin-bottom:4px}
+.boss .slip .pitch{display:block;position:relative;border:2.5px solid var(--ink);border-radius:3px 3px 16px 3px;background:#ffe27a;padding:8px 12px 10px;transform:rotate(-1.2deg);box-shadow:3px 4px 0 #1d222826}
+.boss .slip .pitch dt{font-size:13px;margin:0 0 2px}
+.boss .slip .pitch dd{margin:0;font-size:16px;line-height:1.3}
+.lock{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.25;margin:9px 0 2px}
+.lock svg{flex:none;width:24px;height:28px}
+.lock p{flex:1}
+@media(min-width:900px){
+  .boss .slip .top h2{font-size:24px}
+  .boss .slip .pitch{padding:12px 16px 14px}
+  .boss .slip .pitch dt{font-size:14px}
+  .boss .slip .pitch dd{font-size:19px;-webkit-line-clamp:5}
+  .lock{font-size:17px;margin:12px 0 4px}
+  .lock svg{width:30px;height:34px}
+}
+@media(max-width:599px) and (max-height:800px){
+  .boss .slip .pitch{padding:5px 10px 6px}
+  .boss .slip .pitch dt{display:none}
+  .boss .slip .pitch dd{font-size:14px;line-height:1.25}
+  .lock{font-size:14px;margin:6px 0 0}.lock svg{width:20px;height:23px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .boss{--go:.7s}.boss.show{--go:9.2s}.boss.skip{--go:.9s}
+  .boss .pitch .w{animation:word .16s calc(var(--go) + var(--n)*60ms) backwards}
+  .boss .late dd,.boss.show .late dd,.boss.skip .late dd{animation-delay:calc(var(--go) + 1.9s)}
+  .boss .lock svg{animation:rattle .5s calc(var(--go) + 2.4s) 2;transform-origin:50% 60%}
+  .choose .deny:hover{animation:nudge .5s}
+}
+@keyframes word{from{opacity:0;transform:translateY(5px)}}
+@keyframes rattle{20%{transform:rotate(-14deg)}45%{transform:rotate(12deg)}70%{transform:rotate(-8deg)}}
+
+.next>p b{display:block;font-size:1.25em;line-height:1.2;letter-spacing:-.02em}
+
+@media(max-width:599px) and (max-height:800px){
+  .boss .slip{padding-top:8px;padding-bottom:10px}
+  .boss .slip .amount{font-size:28px;line-height:1.1}
+  .boss .late dd{padding:3px 10px 4px}.boss .late strong{font-size:21px}
+  .boss .choose{margin-top:8px}.boss .choose button{min-height:44px}
+  .boss .lock .sheet>summary{min-height:32px}
+}
+.boss .slip dl{border-top:0}
+@media(max-width:599px) and (max-height:800px){
+  .boss .slip .top h2{font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+  .boss .desk{padding-top:10px}.boss .story>p{margin-top:3px;line-height:1.3}
+  .boss .sign{margin-top:0}
+  .boss .late span{font-size:12.5px}
+}
+@media(max-width:599px) and (max-height:800px){.boss .story .scene{flex-basis:78px;min-height:78px}}
+
+/* the wait: the needle panics along with the robot */
+@media(prefers-reduced-motion:no-preference){
+  .meter{animation:panic 6.4s linear infinite;transform-origin:50% 90%}
+  .meter .needle{animation:freakout 6.4s ease-in-out infinite}
+}
+@keyframes freakout{0%{transform:rotate(-54deg)}4%{transform:rotate(-64deg)}8%{transform:rotate(-50deg)}18%{transform:rotate(60deg)}21%{transform:rotate(48deg)}24%{transform:rotate(64deg)}34%{transform:rotate(-30deg)}40%{transform:rotate(24deg)}46%{transform:rotate(-14deg)}54%{transform:rotate(0)}74%{transform:rotate(1080deg)}78%{transform:rotate(1004deg)}84%{transform:rotate(1132deg)}91%{transform:rotate(1050deg)}100%{transform:rotate(1026deg)}}
+@keyframes panic{0%,52%,82%,100%{transform:none}56%,64%,72%{transform:rotate(-3deg) scale(1.03)}60%,68%,76%{transform:rotate(3deg) scale(1.03)}}
+
+/* the signature: ink on a line, with the X where you sign. No box. */
+.sign{position:relative}
+.sign .name,.sign .name:focus{background:none;outline:0;box-shadow:none;border:0;border-bottom:3px dashed var(--ink);border-radius:0;padding-left:30px}
+.sign .name:focus{border-bottom:3px solid var(--purple)}
+.sign::after{content:"\2715";position:absolute;right:auto;left:var(--x,84px);bottom:7px;color:var(--red);font-weight:800;font-size:18px;line-height:1;pointer-events:none}
+@media(max-width:599px){.steps li{font-size:15px}}
+@media(max-width:599px) and (max-height:800px){.meter{width:144px}}
+@media(min-width:900px) and (max-width:1199px){
+  .boss .slip .top{gap:8px}.boss .slip .top h2{font-size:19px;white-space:nowrap}.boss .slip .amount{font-size:34px}
+  .lock{font-size:15px;gap:8px}.lock svg{width:22px;height:26px}.boss .late span{font-size:13px}.boss .choose button{font-size:15px;padding-left:8px;padding-right:8px}
+}
+/* the whole joke, always: up to 200 letters */
+.boss .slip .pitch dd{-webkit-line-clamp:8}
+@media(max-width:599px) and (max-height:800px){
+  .boss .slip .pitch dd{-webkit-line-clamp:7;font-size:13.5px;line-height:1.22}
+  .boss .story .scene{flex-basis:62px;min-height:62px}
+  .boss footer p{font-size:10.5px;line-height:1.25}
+}
+/* the name sits on the line, in the middle of it */
+.sign{align-items:end}
+.sign>span{padding-bottom:5px}
+.sign .name,.sign .name:focus{text-align:center;padding:9px 30px 0;height:49px;line-height:37px;font-size:28px}
+.sign .name::placeholder{line-height:37px}
+
+.boss .slip .said{display:block;border:0;padding:0 2px 9px}
+.boss .slip .said dt{font-size:13px;margin:0}
+.boss .slip .said dd{margin:0;font-size:15px;line-height:1.3}
+@media(min-width:900px){.boss .slip .said dt{font-size:14px}.boss .slip .said dd{font-size:17px}}
+@media(max-width:599px) and (max-height:800px){.boss .slip .said{padding-bottom:5px}.boss .slip .said dt{display:none}.boss .slip .said dd{font-size:13.5px;line-height:1.22}.boss .slip .said dd::before{content:"Customer: ";font:800 13px Inter,system-ui,sans-serif}}
+@media(max-width:599px) and (max-height:800px){.boss .lock{font-size:13.5px;gap:7px}.boss .lock>p{white-space:nowrap;letter-spacing:-.01em}.boss .lock .sheet>summary{font-size:13px}}
+@media(max-width:599px) and (max-height:660px){.boss .late dd{padding:1px 8px 2px}.boss .slip{padding-top:5px;padding-bottom:7px}.boss .slip .said dd,.boss .slip .pitch dd{font-size:13px;line-height:1.18}.boss .choose{margin-top:6px}.boss .lock{margin-top:3px}}
+/* "The stand-in asks." is longer than "The AI asks.": it still gets one line on a phone. */
+@media(max-width:599px){.next p>b{white-space:nowrap;font-size:min(19px,4.7vw);letter-spacing:-.03em}}
+/* The way out for someone who would rather watch: a button you can see, not a line of small print. */
+.send .peek{border:2.5px solid var(--ink);border-radius:12px;background:#ffd24a;padding:8px 13px;text-decoration:none}
+.send .peek:hover{background:#ffdc70}
+@media(max-width:599px){.send{gap:8px}.send .peek{padding:8px 9px;letter-spacing:-.02em}}
+/* A short letter gets a short panel. */
+.over{bottom:auto;max-height:calc(100% - 28px)}
+@media(min-width:900px){.over{max-height:86vh}}
+/* phones: nothing you need to read is smaller than 14px, and the small print is 12px */
+@media(max-width:599px){
+  .demo{font-size:14px}
+  footer p,.boss footer p{font-size:12px;line-height:1.3}
+  .boss .slip .said dd,.boss .slip .pitch dd{font-size:15px;line-height:1.25}
+  .boss .late span{font-size:14px}
+  .boss .lock{font-size:14.5px}
+  .boss .lock .sheet>summary{font-size:14px}
+  .result .next>p.proof{font-size:14px}
+  table{font-size:15px}
+}
+.over p,.boss footer .over p{font-size:16px;line-height:1.45}
+@media(max-width:599px) and (max-height:660px){.boss .slip .said dd,.boss .slip .pitch dd{font-size:14px;line-height:1.2}.boss .story .scene{flex-basis:58px;min-height:58px}}
+@media(max-width:599px) and (max-height:800px){.result .story .scene{flex-basis:84px;min-height:84px}.result .next{gap:2px}.result .next>p:not(.proof){font-size:16px;line-height:1.25}}
+@media(max-width:599px) and (max-height:660px){.result .story .scene{flex-basis:64px;min-height:64px}}
+@media(max-width:599px) and (max-height:660px){.working .story .scene{flex-basis:72px;min-height:72px}}
+@media(min-width:900px) and (max-height:720px){.next{gap:5px}.next .go{min-height:46px}.next .quiet{min-height:36px;padding-top:4px;padding-bottom:4px}.done .scores{margin-top:6px;padding-top:6px}}
+/* an amount never breaks in two; next to another amount it is a little smaller */
+.scores dd,.result .scores dd{white-space:nowrap}
+@media(min-width:900px){.paid .scores dd:not(.soft),.result .scores .good+div dd:not(.soft),.result .scores .good:first-child dd:not(.soft){font-size:clamp(44px,4.6vw,72px)}}
+/* With the script on, the seat change waits for its button, so everybody can finish reading. Without it, it moves on after 8 s. */
+.curtain .ready{flex:none;background:var(--page);color:var(--ink);font-size:19px;padding:10px 28px;animation:rise .4s 3.4s both}
+.curtain .ready:hover{background:#fff}
+.hold:not(.skip) .curtain{pointer-events:auto;animation:none}
+.wipe{position:fixed;z-index:30;inset:0;background:var(--purple);animation:cover .4s cubic-bezier(.6,0,.3,1) both}
+.hold:not(.skip)>header,.hold:not(.skip)>main,.hold:not(.skip)>footer{visibility:hidden}
+.hold:not(.skip)>main,.hold:not(.skip)>main *{animation:none}
+.sent~.pad .send{margin-top:14px}
+.ready[hidden]{display:none}
+.curtain .ready{font-size:clamp(19px,2.6vh,24px);padding:12px 32px;margin-bottom:auto}
+.hold .curtain .turn{margin-bottom:0}
+.curtain .ready:focus-visible{outline:4px solid #ffd24a;outline-offset:4px}
+main:focus{outline:0}
+/* the signature on the slip: whole at any length, never cut off, under the stamp and clear of the line below it */
+.done .by{align-items:baseline;gap:10px;margin:6px 0 0}
+.done .by .name{font-size:34px;line-height:1.15;white-space:normal;overflow:visible;overflow-wrap:anywhere;padding:0 4px 4px}
+.done .by .name.small{font-size:27px}
+.sign .name.small{font-size:23px;padding-left:28px;padding-right:4px}
+@media(max-width:599px){
+  .done .stamp{top:9px;font-size:19px;border-width:3px;padding:2px 9px 3px;transform:rotate(-6deg)}
+  .done .by{margin-top:3px}
+  .done .by .name{font-size:26px;line-height:1.1;padding-bottom:1px}
+  .done .by .name.small{font-size:21px}
+  .done .scores{margin-top:6px;padding-top:7px}
+  .sign .name.small{font-size:19px}
+}
+.done .by{gap:12px}
+.done .by .name{padding-left:8px}
+@media(min-width:900px){.done .stamp{top:20px}}
+@media(max-width:389px){.done .by{gap:8px}.done .by .name{font-size:24px}.done .by .name.small{font-size:18px}}
+.off .two{display:flex;justify-content:center;align-items:center;gap:28px}
+.off .two .quiet{color:var(--ink);margin:0}
+@media(max-width:389px){.done .by .name{line-height:1}}
+@media(max-height:690px) and (max-width:599px){.done .scores{margin-top:3px;padding-top:4px}}
+.off .soft{text-wrap:balance}
+/* Last on purpose, so no layout rule above can bring the moving curtain back for people who asked for less motion. */
+@media(prefers-reduced-motion:reduce){.curtain{display:none}}
+.log a{color:var(--purple);font-weight:700}
+.demo a{color:var(--ink);font-weight:700;text-underline-offset:3px}
+.demo a:hover{text-decoration-thickness:2px}
+.off .me{border-top:2px dashed #1d222833;margin-top:14px;padding-top:14px;text-align:center;font-weight:700;text-wrap:balance}
+@media(max-width:380px){.demo{font-size:12.5px;letter-spacing:-.01em;white-space:nowrap}}
+.plate,.demo{white-space:nowrap}
+@media(max-width:380px){header{gap:8px}.plate{font-size:14px;padding-left:12px;padding-right:12px}}
+@media(max-width:599px) and (max-height:760px){
+  .paper.off{padding-top:12px;padding-bottom:6px}
+  .off .soft{font-size:13px;line-height:1.25;margin:6px 0 0}
+  .off .me{font-size:14px;line-height:1.3;margin:8px 0 0;padding-top:8px}
+  .off .two{margin-top:0}
+}
+@media(max-width:380px){.off .preset .go{font-size:16px;padding-left:6px;padding-right:6px}}
+.story .made{font-size:clamp(13px,3.7vw,16px);font-weight:700;color:var(--purple);margin:0 0 2px;white-space:nowrap}
+@media(min-width:900px){.story .made{font-size:17px;margin-bottom:8px}}
